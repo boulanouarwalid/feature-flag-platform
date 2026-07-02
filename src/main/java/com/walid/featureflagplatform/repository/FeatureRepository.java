@@ -13,6 +13,6 @@ public interface FeatureRepository extends JpaRepository<Feature, Long> {
     boolean existsByKey(String key);
     long countByEnabled(boolean enabled);
 
-    @Query("SELECT CAST(f.createdAt AS LocalDate) AS day, COUNT(f) FROM Feature f WHERE f.createdAt >= ?1 GROUP BY CAST(f.createdAt AS LocalDate) ORDER BY day")
+    @Query(value = "SELECT CAST(created_at AS DATE) AS day, COUNT(*) FROM features WHERE created_at >= ?1 GROUP BY CAST(created_at AS DATE) ORDER BY day", nativeQuery = true)
     List<Object[]> countByDaySince(LocalDateTime since);
 }

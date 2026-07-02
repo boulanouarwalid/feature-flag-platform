@@ -28,7 +28,7 @@ public class Feature {
     @Column(nullable = false)
     private boolean enabled = false;
 
-    @Column(updatable = false)
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
