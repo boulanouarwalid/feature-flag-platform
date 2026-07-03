@@ -2,7 +2,6 @@ package com.walid.featureflagplatform.service;
 
 import com.walid.featureflagplatform.dto.DomainRequest;
 import com.walid.featureflagplatform.dto.DomainDto;
-import com.walid.featureflagplatform.entity.AuditAction;
 import com.walid.featureflagplatform.entity.Domain;
 import com.walid.featureflagplatform.exception.DomainNotFoundException;
 import com.walid.featureflagplatform.exception.DuplicateDomainException;
@@ -10,7 +9,6 @@ import com.walid.featureflagplatform.repository.DomainRepository;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,10 +20,7 @@ import java.util.stream.Collectors;
 @Transactional
 public class DomainService {
 
-    @Autowired
     private final DomainRepository domainRepository;
-    @Autowired
-    private final AuditService auditService;
 
     public DomainDto createDomain(DomainRequest request) {
         if (domainRepository.existsByName(request.getName())) {
@@ -35,7 +30,6 @@ public class DomainService {
         domain.setName(request.getName());
         domain.setDescription(request.getDescription());
         domain = domainRepository.save(domain);
-        auditService.audit(AuditAction.CREATE, "Domain", String.valueOf(domain.getId()), null);
         return toDto(domain);
     }
 
@@ -69,7 +63,6 @@ public class DomainService {
         domain.setName(request.getName());
         domain.setDescription(request.getDescription());
         domain = domainRepository.save(domain);
-        auditService.audit(AuditAction.UPDATE, "Domain", String.valueOf(domain.getId()), null);
         return toDto(domain);
     }
 
@@ -77,7 +70,6 @@ public class DomainService {
         Domain domain = domainRepository.findById(id)
                 .orElseThrow(() -> new DomainNotFoundException(id));
         domainRepository.delete(domain);
-        auditService.audit(AuditAction.DELETE, "Domain", String.valueOf(id), null);
     }
 
     private DomainDto toDto(Domain domain) {

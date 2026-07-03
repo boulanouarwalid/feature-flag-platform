@@ -2,7 +2,6 @@ package com.walid.featureflagplatform.service;
 
 import com.walid.featureflagplatform.dto.StrategyRequest;
 import com.walid.featureflagplatform.dto.StrategyDto;
-import com.walid.featureflagplatform.entity.AuditAction;
 import com.walid.featureflagplatform.entity.Feature;
 import com.walid.featureflagplatform.entity.Strategy;
 import com.walid.featureflagplatform.entity.StrategyType;
@@ -28,7 +27,6 @@ public class StrategyService {
 
     private final StrategyRepository strategyRepository;
     private final FeatureRepository featureRepository;
-    private final AuditService auditService;
 
     @CacheEvict(value = "evaluation", allEntries = true)
     public StrategyDto addStrategy(String featureKey, StrategyRequest request) {
@@ -45,7 +43,6 @@ public class StrategyService {
         strategy.setConfig(request.getConfig());
         strategy.setFeature(feature);
         strategy = strategyRepository.save(strategy);
-        auditService.audit(AuditAction.CREATE, "Strategy", String.valueOf(strategy.getId()), null);
         return toDto(strategy);
     }
 
@@ -54,7 +51,6 @@ public class StrategyService {
         Strategy strategy = strategyRepository.findById(strategyId)
                 .orElseThrow(() -> new StrategyNotFoundException(strategyId));
         strategyRepository.delete(strategy);
-        auditService.audit(AuditAction.DELETE, "Strategy", String.valueOf(strategyId), null);
     }
 
     @Transactional(readOnly = true)

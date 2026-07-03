@@ -2,7 +2,6 @@ package com.walid.featureflagplatform.service;
 
 import com.walid.featureflagplatform.dto.FeatureRequest;
 import com.walid.featureflagplatform.dto.FeatureDto;
-import com.walid.featureflagplatform.entity.AuditAction;
 import com.walid.featureflagplatform.entity.Domain;
 import com.walid.featureflagplatform.entity.Feature;
 import com.walid.featureflagplatform.exception.DomainNotFoundException;
@@ -27,7 +26,6 @@ public class FeatureService {
 
     private final FeatureRepository featureRepository;
     private final DomainRepository domainRepository;
-    private final AuditService auditService;
 
     public FeatureDto createFeature(FeatureRequest request) {
         if (featureRepository.existsByKey(request.getKey())) {
@@ -40,7 +38,6 @@ public class FeatureService {
         feature.setDescription(request.getDescription());
         feature.setDomain(domain);
         feature = featureRepository.save(feature);
-        auditService.audit(AuditAction.CREATE, "Feature", String.valueOf(feature.getId()), null);
         return toDto(feature);
     }
 
@@ -80,7 +77,6 @@ public class FeatureService {
         feature.setKey(request.getKey());
         feature.setDescription(request.getDescription());
         feature = featureRepository.save(feature);
-        auditService.audit(AuditAction.UPDATE, "Feature", String.valueOf(feature.getId()), null);
         return toDto(feature);
     }
 
@@ -90,7 +86,6 @@ public class FeatureService {
                 .orElseThrow(() -> new FeatureNotFoundException(key));
         feature.setEnabled(enabled);
         feature = featureRepository.save(feature);
-        auditService.audit(AuditAction.UPDATE, "Feature", String.valueOf(feature.getId()), null);
         return toDto(feature);
     }
 
@@ -99,7 +94,6 @@ public class FeatureService {
         Feature feature = featureRepository.findByKey(key)
                 .orElseThrow(() -> new FeatureNotFoundException(key));
         featureRepository.delete(feature);
-        auditService.audit(AuditAction.DELETE, "Feature", String.valueOf(feature.getId()), null);
     }
 
     private FeatureDto toDto(Feature feature) {
