@@ -12,6 +12,6 @@ public class AuditDto {
     private LocalDateTime timestamp;
     private String action;
     private String entityType;
-    private String entityId;
-    private String who;
+    private Long entityId;
+    private String performedBy;
 }

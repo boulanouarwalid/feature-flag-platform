@@ -1,13 +1,13 @@
 package com.walid.featureflagplatform.aspect;
 
-import com.walid.featureflagplatform.entity.Audit;
-import com.walid.featureflagplatform.entity.AuditAction;
+import com.walid.featureflagplatform.annotation.Action;
+import com.walid.featureflagplatform.annotation.AuditLogAnnotation;
+import com.walid.featureflagplatform.entity.AuditLog;
 import com.walid.featureflagplatform.repository.AuditRepository;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
-import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Method;
@@ -20,64 +20,43 @@ public class AuditAspect {
 
     private final AuditRepository auditRepository;
 
-    @Pointcut("execution(* com.walid.featureflagplatform.service.DomainService.create*(..)) || " +
-              "execution(* com.walid.featureflagplatform.service.DomainService.update*(..)) || " +
-              "execution(* com.walid.featureflagplatform.service.DomainService.delete*(..)) || " +
-              "execution(* com.walid.featureflagplatform.service.FeatureService.create*(..)) || " +
-              "execution(* com.walid.featureflagplatform.service.FeatureService.update*(..)) || " +
-              "execution(* com.walid.featureflagplatform.service.FeatureService.delete*(..)) || " +
-              "execution(* com.walid.featureflagplatform.service.FeatureService.toggle*(..)) || " +
-              "execution(* com.walid.featureflagplatform.service.StrategyService.create*(..)) || " +
-              "execution(* com.walid.featureflagplatform.service.StrategyService.delete*(..))")
-    public void auditMethods() {
-    }
+    @Around("@annotation(auditLogAnnotation)")
+    public Object logAudit(ProceedingJoinPoint joinPoint, AuditLogAnnotation auditLogAnnotation) throws Throwable {
+        LocalDateTime timestamp = LocalDateTime.now();
 
-    @Around("auditMethods()")
-    public Object audit(ProceedingJoinPoint joinPoint) throws Throwable {
         Object result = joinPoint.proceed();
 
-        String methodName = joinPoint.getSignature().getName();
-        String targetClass = joinPoint.getTarget().getClass().getSimpleName();
-        String entityType = targetClass.replace("Service", "");
-        AuditAction action = determineAction(methodName);
-
-        if (action != null) {
-            String entityId = extractEntityId(result, joinPoint.getArgs(), methodName);
-            Audit entry = new Audit();
-            entry.setTimestamp(LocalDateTime.now());
-            entry.setAction(action);
-            entry.setEntityType(entityType);
-            entry.setEntityId(entityId);
-            entry.setWho("system");
-            auditRepository.save(entry);
-        }
+        Long entityId = extractEntityId(result, joinPoint.getArgs(), auditLogAnnotation.action());
+        AuditLog log = new AuditLog();
+        log.setTimestamp(timestamp);
+        log.setAction(auditLogAnnotation.action().name());
+        log.setEntityType(auditLogAnnotation.entityType().name());
+        log.setEntityId(entityId);
+        log.setPerformedBy("system");
+        auditRepository.save(log);
 
         return result;
     }
 
-    private AuditAction determineAction(String methodName) {
-        if (methodName.startsWith("create")) return AuditAction.CREATE;
-        if (methodName.startsWith("update") || methodName.startsWith("toggle")) return AuditAction.UPDATE;
-        if (methodName.startsWith("delete")) return AuditAction.DELETE;
-        return null;
-    }
-
-    private String extractEntityId(Object result, Object[] args, String methodName) {
-        if (methodName.startsWith("delete")) {
-            if (args.length > 0 && args[0] != null) {
-                return String.valueOf(args[0]);
+    private Long extractEntityId(Object result, Object[] args, Action action) {
+        if (action == Action.DELETE) {
+            for (Object arg : args) {
+                if (arg instanceof Long id) return id;
+                if (arg instanceof Integer i) return i.longValue();
             }
-            return "unknown";
+            return 0L;
         }
+
         if (result != null) {
             try {
                 Method getId = result.getClass().getMethod("getId");
                 Object id = getId.invoke(result);
-                return String.valueOf(id);
-            } catch (Exception e) {
-                return "unknown";
+                if (id instanceof Long l) return l;
+                if (id instanceof Integer i) return i.longValue();
+            } catch (Exception ignored) {
             }
         }
-        return "unknown";
+
+        return 0L;
     }
 }

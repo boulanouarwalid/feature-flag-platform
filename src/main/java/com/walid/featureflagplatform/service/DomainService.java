@@ -1,5 +1,8 @@
 package com.walid.featureflagplatform.service;
 
+import com.walid.featureflagplatform.annotation.Action;
+import com.walid.featureflagplatform.annotation.AuditLogAnnotation;
+import com.walid.featureflagplatform.annotation.EntityType;
 import com.walid.featureflagplatform.dto.DomainRequest;
 import com.walid.featureflagplatform.dto.DomainDto;
 import com.walid.featureflagplatform.entity.Domain;
@@ -22,6 +25,7 @@ public class DomainService {
 
     private final DomainRepository domainRepository;
 
+    @AuditLogAnnotation(action = Action.CREATE, entityType = EntityType.DOMAIN)
     public DomainDto createDomain(DomainRequest request) {
         if (domainRepository.existsByName(request.getName())) {
             throw new DuplicateDomainException(request.getName());
@@ -54,6 +58,7 @@ public class DomainService {
                 .collect(Collectors.toList());
     }
 
+    @AuditLogAnnotation(action = Action.UPDATE, entityType = EntityType.DOMAIN)
     public DomainDto updateDomain(Long id, DomainRequest request) {
         Domain domain = domainRepository.findById(id)
                 .orElseThrow(() -> new DomainNotFoundException(id));
@@ -66,6 +71,7 @@ public class DomainService {
         return toDto(domain);
     }
 
+    @AuditLogAnnotation(action = Action.DELETE, entityType = EntityType.DOMAIN)
     public void deleteDomain(Long id) {
         Domain domain = domainRepository.findById(id)
                 .orElseThrow(() -> new DomainNotFoundException(id));

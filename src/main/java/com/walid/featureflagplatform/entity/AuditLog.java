@@ -1,14 +1,18 @@
 package com.walid.featureflagplatform.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "audit")
+@Table(name = "audit_logs")
 @Data
-public class Audit {
+@NoArgsConstructor
+@AllArgsConstructor
+public class AuditLog {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -17,16 +21,15 @@ public class Audit {
     @Column(nullable = false)
     private LocalDateTime timestamp;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private AuditAction action;
+    private String action;
 
     @Column(nullable = false)
     private String entityType;
 
     @Column(nullable = false)
-    private String entityId;
+    private Long entityId;
 
     @Column(nullable = false)
-    private String who;
+    private String performedBy;
 }

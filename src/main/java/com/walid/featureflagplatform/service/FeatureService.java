@@ -1,5 +1,8 @@
 package com.walid.featureflagplatform.service;
 
+import com.walid.featureflagplatform.annotation.Action;
+import com.walid.featureflagplatform.annotation.AuditLogAnnotation;
+import com.walid.featureflagplatform.annotation.EntityType;
 import com.walid.featureflagplatform.dto.FeatureRequest;
 import com.walid.featureflagplatform.dto.FeatureDto;
 import com.walid.featureflagplatform.entity.Domain;
@@ -27,6 +30,7 @@ public class FeatureService {
     private final FeatureRepository featureRepository;
     private final DomainRepository domainRepository;
 
+    @AuditLogAnnotation(action = Action.CREATE, entityType = EntityType.FEATURE)
     public FeatureDto createFeature(FeatureRequest request) {
         if (featureRepository.existsByKey(request.getKey())) {
             throw new DuplicateFeatureException(request.getKey());
@@ -63,6 +67,7 @@ public class FeatureService {
                 .collect(Collectors.toList());
     }
 
+    @AuditLogAnnotation(action = Action.UPDATE, entityType = EntityType.FEATURE)
     public FeatureDto updateFeature(String key, FeatureRequest request) {
         Feature feature = featureRepository.findByKey(key)
                 .orElseThrow(() -> new FeatureNotFoundException(key));
@@ -80,6 +85,7 @@ public class FeatureService {
         return toDto(feature);
     }
 
+    @AuditLogAnnotation(action = Action.UPDATE, entityType = EntityType.FEATURE)
     @CacheEvict(value = "evaluation", allEntries = true)
     public FeatureDto toggleFeatureEnabled(String key, boolean enabled) {
         Feature feature = featureRepository.findByKey(key)
@@ -89,6 +95,7 @@ public class FeatureService {
         return toDto(feature);
     }
 
+    @AuditLogAnnotation(action = Action.DELETE, entityType = EntityType.FEATURE)
     @CacheEvict(value = "evaluation", allEntries = true)
     public void deleteFeature(String key) {
         Feature feature = featureRepository.findByKey(key)
