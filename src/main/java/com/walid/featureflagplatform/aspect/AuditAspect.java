@@ -1,7 +1,8 @@
 package com.walid.featureflagplatform.aspect;
 
+import com.walid.featureflagplatform.entity.Audit;
 import com.walid.featureflagplatform.entity.AuditAction;
-import com.walid.featureflagplatform.service.AuditService;
+import com.walid.featureflagplatform.repository.AuditRepository;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -10,13 +11,14 @@ import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Method;
+import java.time.LocalDateTime;
 
 @Aspect
 @Component
 @RequiredArgsConstructor
 public class AuditAspect {
 
-    private final AuditService auditService;
+    private final AuditRepository auditRepository;
 
     @Pointcut("execution(* com.walid.featureflagplatform.service.DomainService.create*(..)) || " +
               "execution(* com.walid.featureflagplatform.service.DomainService.update*(..)) || " +
@@ -41,7 +43,13 @@ public class AuditAspect {
 
         if (action != null) {
             String entityId = extractEntityId(result, joinPoint.getArgs(), methodName);
-            auditService.audit(action, entityType, entityId, null);
+            Audit entry = new Audit();
+            entry.setTimestamp(LocalDateTime.now());
+            entry.setAction(action);
+            entry.setEntityType(entityType);
+            entry.setEntityId(entityId);
+            entry.setWho("system");
+            auditRepository.save(entry);
         }
 
         return result;

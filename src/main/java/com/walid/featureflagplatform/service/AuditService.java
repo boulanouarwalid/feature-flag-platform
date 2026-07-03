@@ -21,16 +21,6 @@ public class AuditService {
 
     private final AuditRepository auditRepository;
 
-    public void audit(AuditAction action, String entityType, String entityId, String who) {
-        Audit entry = new Audit();
-        entry.setTimestamp(LocalDateTime.now());
-        entry.setAction(action);
-        entry.setEntityType(entityType);
-        entry.setEntityId(entityId);
-        entry.setWho(who != null ? who : "system");
-        auditRepository.save(entry);
-    }
-
     @Transactional(readOnly = true)
     public Page<AuditDto> getAuditEntries(String entityType, int page, int size) {
         PageRequest pageRequest = PageRequest.of(page, size);
