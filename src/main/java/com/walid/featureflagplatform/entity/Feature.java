@@ -38,6 +38,7 @@ public class Feature {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "domain_id", nullable = false)
+    // prevent StackOverflowError during toString() and equals() methods
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Domain domain;

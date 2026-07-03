@@ -1,14 +1,11 @@
 package com.walid.featureflagplatform.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class CreateFeatureRequest {
+public class DomainRequest {
     @NotBlank
-    private String key;
+    private String name;
     private String description;
-    @NotNull
-    private Long domainId;
 }

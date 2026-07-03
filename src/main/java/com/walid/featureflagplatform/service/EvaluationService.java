@@ -5,6 +5,7 @@ import com.walid.featureflagplatform.entity.Feature;
 import com.walid.featureflagplatform.evaluator.ContextProvider;
 import com.walid.featureflagplatform.evaluator.EvaluationContext;
 import com.walid.featureflagplatform.evaluator.EvaluationEngine;
+import com.walid.featureflagplatform.exception.FeatureNotFoundException;
 import com.walid.featureflagplatform.repository.FeatureRepository;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -27,7 +28,7 @@ public class EvaluationService {
     @Cacheable(value = "evaluation", key = "#featureKey + ':' + #userId + ':' + #environment")
     public EvaluateResponse evaluate(String featureKey, String userId, String environment) {
         Feature feature = featureRepository.findByKey(featureKey)
-                .orElseThrow(() -> new RuntimeException("Feature not found with key: " + featureKey));
+                .orElseThrow(() -> new FeatureNotFoundException(featureKey));
 
         boolean enabled = feature.isEnabled();
         if (enabled && feature.getStrategies() != null && !feature.getStrategies().isEmpty()) {

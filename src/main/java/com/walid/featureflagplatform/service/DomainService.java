@@ -1,10 +1,14 @@
 package com.walid.featureflagplatform.service;
 
-import com.walid.featureflagplatform.dto.CreateDomainRequest;
+import com.walid.featureflagplatform.dto.DomainRequest;
 import com.walid.featureflagplatform.dto.DomainDto;
 import com.walid.featureflagplatform.entity.AuditAction;
 import com.walid.featureflagplatform.entity.Domain;
+import com.walid.featureflagplatform.exception.DomainNotFoundException;
+import com.walid.featureflagplatform.exception.DuplicateDomainException;
 import com.walid.featureflagplatform.repository.DomainRepository;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,7 +19,9 @@ import java.util.stream.Collectors;
 @Transactional
 public class DomainService {
 
+    @Autowired
     private final DomainRepository domainRepository;
+    @Autowired
     private final AuditService auditService;
 
     public DomainService(DomainRepository domainRepository, AuditService auditService) {
@@ -23,9 +29,9 @@ public class DomainService {
         this.auditService = auditService;
     }
 
-    public DomainDto createDomain(CreateDomainRequest request) {
+    public DomainDto createDomain(DomainRequest request) {
         if (domainRepository.existsByName(request.getName())) {
-            throw new IllegalArgumentException("Domain with name '" + request.getName() + "' already exists");
+            throw new DuplicateDomainException(request.getName());
         }
         Domain domain = new Domain();
         domain.setName(request.getName());
@@ -38,14 +44,14 @@ public class DomainService {
     @Transactional(readOnly = true)
     public DomainDto getDomain(Long id) {
         Domain domain = domainRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Domain not found with id: " + id));
+                .orElseThrow(() -> new DomainNotFoundException(id));
         return toDto(domain);
     }
 
     @Transactional(readOnly = true)
     public DomainDto getDomainByName(String name) {
         Domain domain = domainRepository.findByName(name)
-                .orElseThrow(() -> new RuntimeException("Domain not found with name: " + name));
+                .orElseThrow(() -> new DomainNotFoundException(name));
         return toDto(domain);
     }
 
@@ -56,11 +62,11 @@ public class DomainService {
                 .collect(Collectors.toList());
     }
 
-    public DomainDto updateDomain(Long id, CreateDomainRequest request) {
+    public DomainDto updateDomain(Long id, DomainRequest request) {
         Domain domain = domainRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Domain not found with id: " + id));
+                .orElseThrow(() -> new DomainNotFoundException(id));
         if (!domain.getName().equals(request.getName()) && domainRepository.existsByName(request.getName())) {
-            throw new IllegalArgumentException("Domain with name '" + request.getName() + "' already exists");
+            throw new DuplicateDomainException(request.getName());
         }
         domain.setName(request.getName());
         domain.setDescription(request.getDescription());
@@ -71,7 +77,7 @@ public class DomainService {
 
     public void deleteDomain(Long id) {
         Domain domain = domainRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Domain not found with id: " + id));
+                .orElseThrow(() -> new DomainNotFoundException(id));
         domainRepository.delete(domain);
         auditService.audit(AuditAction.DELETE, "Domain", String.valueOf(id), null);
     }

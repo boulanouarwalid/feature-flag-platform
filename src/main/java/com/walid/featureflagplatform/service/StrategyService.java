@@ -1,11 +1,14 @@
 package com.walid.featureflagplatform.service;
 
-import com.walid.featureflagplatform.dto.CreateStrategyRequest;
+import com.walid.featureflagplatform.dto.StrategyRequest;
 import com.walid.featureflagplatform.dto.StrategyDto;
 import com.walid.featureflagplatform.entity.AuditAction;
 import com.walid.featureflagplatform.entity.Feature;
 import com.walid.featureflagplatform.entity.Strategy;
 import com.walid.featureflagplatform.entity.StrategyType;
+import com.walid.featureflagplatform.exception.FeatureNotFoundException;
+import com.walid.featureflagplatform.exception.InvalidStrategyTypeException;
+import com.walid.featureflagplatform.exception.StrategyNotFoundException;
 import com.walid.featureflagplatform.repository.FeatureRepository;
 import com.walid.featureflagplatform.repository.StrategyRepository;
 import org.springframework.stereotype.Service;
@@ -30,14 +33,14 @@ public class StrategyService {
         this.auditService = auditService;
     }
 
-    public StrategyDto addStrategy(String featureKey, CreateStrategyRequest request) {
+    public StrategyDto addStrategy(String featureKey, StrategyRequest request) {
         Feature feature = featureRepository.findByKey(featureKey)
-                .orElseThrow(() -> new RuntimeException("Feature not found with key: " + featureKey));
+                .orElseThrow(() -> new FeatureNotFoundException(featureKey));
         StrategyType type;
         try {
             type = StrategyType.valueOf(request.getType().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid strategy type: " + request.getType());
+            throw new InvalidStrategyTypeException(request.getType());
         }
         Strategy strategy = new Strategy();
         strategy.setType(type);
@@ -50,7 +53,7 @@ public class StrategyService {
 
     public void deleteStrategy(Long strategyId) {
         Strategy strategy = strategyRepository.findById(strategyId)
-                .orElseThrow(() -> new RuntimeException("Strategy not found with id: " + strategyId));
+                .orElseThrow(() -> new StrategyNotFoundException(strategyId));
         strategyRepository.delete(strategy);
         auditService.audit(AuditAction.DELETE, "Strategy", String.valueOf(strategyId), null);
     }

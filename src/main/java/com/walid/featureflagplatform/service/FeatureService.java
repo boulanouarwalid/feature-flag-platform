@@ -1,10 +1,13 @@
 package com.walid.featureflagplatform.service;
 
-import com.walid.featureflagplatform.dto.CreateFeatureRequest;
+import com.walid.featureflagplatform.dto.FeatureRequest;
 import com.walid.featureflagplatform.dto.FeatureDto;
 import com.walid.featureflagplatform.entity.AuditAction;
 import com.walid.featureflagplatform.entity.Domain;
 import com.walid.featureflagplatform.entity.Feature;
+import com.walid.featureflagplatform.exception.DomainNotFoundException;
+import com.walid.featureflagplatform.exception.DuplicateFeatureException;
+import com.walid.featureflagplatform.exception.FeatureNotFoundException;
 import com.walid.featureflagplatform.repository.DomainRepository;
 import com.walid.featureflagplatform.repository.FeatureRepository;
 import org.springframework.stereotype.Service;
@@ -29,12 +32,12 @@ public class FeatureService {
         this.auditService = auditService;
     }
 
-    public FeatureDto createFeature(CreateFeatureRequest request) {
+    public FeatureDto createFeature(FeatureRequest request) {
         if (featureRepository.existsByKey(request.getKey())) {
-            throw new IllegalArgumentException("Feature with key '" + request.getKey() + "' already exists");
+            throw new DuplicateFeatureException(request.getKey());
         }
         Domain domain = domainRepository.findById(request.getDomainId())
-                .orElseThrow(() -> new RuntimeException("Domain not found with id: " + request.getDomainId()));
+                .orElseThrow(() -> new DomainNotFoundException(request.getDomainId()));
         Feature feature = new Feature();
         feature.setKey(request.getKey());
         feature.setDescription(request.getDescription());
@@ -47,7 +50,7 @@ public class FeatureService {
     @Transactional(readOnly = true)
     public FeatureDto getFeatureByKey(String key) {
         Feature feature = featureRepository.findByKey(key)
-                .orElseThrow(() -> new RuntimeException("Feature not found with key: " + key));
+                .orElseThrow(() -> new FeatureNotFoundException(key));
         return toDto(feature);
     }
 
@@ -66,15 +69,15 @@ public class FeatureService {
                 .collect(Collectors.toList());
     }
 
-    public FeatureDto updateFeature(String key, CreateFeatureRequest request) {
+    public FeatureDto updateFeature(String key, FeatureRequest request) {
         Feature feature = featureRepository.findByKey(key)
-                .orElseThrow(() -> new RuntimeException("Feature not found with key: " + key));
+                .orElseThrow(() -> new FeatureNotFoundException(key));
         if (!feature.getKey().equals(request.getKey()) && featureRepository.existsByKey(request.getKey())) {
-            throw new IllegalArgumentException("Feature with key '" + request.getKey() + "' already exists");
+            throw new DuplicateFeatureException(request.getKey());
         }
         if (!feature.getDomain().getId().equals(request.getDomainId())) {
             Domain domain = domainRepository.findById(request.getDomainId())
-                    .orElseThrow(() -> new RuntimeException("Domain not found with id: " + request.getDomainId()));
+                    .orElseThrow(() -> new DomainNotFoundException(request.getDomainId()));
             feature.setDomain(domain);
         }
         feature.setKey(request.getKey());
@@ -86,7 +89,7 @@ public class FeatureService {
 
     public FeatureDto toggleFeatureEnabled(String key, boolean enabled) {
         Feature feature = featureRepository.findByKey(key)
-                .orElseThrow(() -> new RuntimeException("Feature not found with key: " + key));
+                .orElseThrow(() -> new FeatureNotFoundException(key));
         feature.setEnabled(enabled);
         feature = featureRepository.save(feature);
         auditService.audit(AuditAction.UPDATE, "Feature", String.valueOf(feature.getId()), null);
@@ -95,7 +98,7 @@ public class FeatureService {
 
     public void deleteFeature(String key) {
         Feature feature = featureRepository.findByKey(key)
-                .orElseThrow(() -> new RuntimeException("Feature not found with key: " + key));
+                .orElseThrow(() -> new FeatureNotFoundException(key));
         featureRepository.delete(feature);
         auditService.audit(AuditAction.DELETE, "Feature", String.valueOf(feature.getId()), null);
     }
