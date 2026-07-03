@@ -11,6 +11,10 @@ import com.walid.featureflagplatform.exception.InvalidStrategyTypeException;
 import com.walid.featureflagplatform.exception.StrategyNotFoundException;
 import com.walid.featureflagplatform.repository.FeatureRepository;
 import com.walid.featureflagplatform.repository.StrategyRepository;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +22,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class StrategyService {
 
@@ -25,14 +30,7 @@ public class StrategyService {
     private final FeatureRepository featureRepository;
     private final AuditService auditService;
 
-    public StrategyService(StrategyRepository strategyRepository,
-                           FeatureRepository featureRepository,
-                           AuditService auditService) {
-        this.strategyRepository = strategyRepository;
-        this.featureRepository = featureRepository;
-        this.auditService = auditService;
-    }
-
+    @CacheEvict(value = "evaluation", allEntries = true)
     public StrategyDto addStrategy(String featureKey, StrategyRequest request) {
         Feature feature = featureRepository.findByKey(featureKey)
                 .orElseThrow(() -> new FeatureNotFoundException(featureKey));
@@ -51,6 +49,7 @@ public class StrategyService {
         return toDto(strategy);
     }
 
+    @CacheEvict(value = "evaluation", allEntries = true)
     public void deleteStrategy(Long strategyId) {
         Strategy strategy = strategyRepository.findById(strategyId)
                 .orElseThrow(() -> new StrategyNotFoundException(strategyId));

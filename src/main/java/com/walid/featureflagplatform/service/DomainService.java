@@ -8,6 +8,8 @@ import com.walid.featureflagplatform.exception.DomainNotFoundException;
 import com.walid.featureflagplatform.exception.DuplicateDomainException;
 import com.walid.featureflagplatform.repository.DomainRepository;
 
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class DomainService {
 
@@ -23,11 +26,6 @@ public class DomainService {
     private final DomainRepository domainRepository;
     @Autowired
     private final AuditService auditService;
-
-    public DomainService(DomainRepository domainRepository, AuditService auditService) {
-        this.domainRepository = domainRepository;
-        this.auditService = auditService;
-    }
 
     public DomainDto createDomain(DomainRequest request) {
         if (domainRepository.existsByName(request.getName())) {

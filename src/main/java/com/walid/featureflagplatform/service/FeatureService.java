@@ -10,6 +10,10 @@ import com.walid.featureflagplatform.exception.DuplicateFeatureException;
 import com.walid.featureflagplatform.exception.FeatureNotFoundException;
 import com.walid.featureflagplatform.repository.DomainRepository;
 import com.walid.featureflagplatform.repository.FeatureRepository;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,20 +21,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class FeatureService {
 
     private final FeatureRepository featureRepository;
     private final DomainRepository domainRepository;
     private final AuditService auditService;
-
-    public FeatureService(FeatureRepository featureRepository,
-                          DomainRepository domainRepository,
-                          AuditService auditService) {
-        this.featureRepository = featureRepository;
-        this.domainRepository = domainRepository;
-        this.auditService = auditService;
-    }
 
     public FeatureDto createFeature(FeatureRequest request) {
         if (featureRepository.existsByKey(request.getKey())) {
@@ -87,6 +84,7 @@ public class FeatureService {
         return toDto(feature);
     }
 
+    @CacheEvict(value = "evaluation", allEntries = true)
     public FeatureDto toggleFeatureEnabled(String key, boolean enabled) {
         Feature feature = featureRepository.findByKey(key)
                 .orElseThrow(() -> new FeatureNotFoundException(key));
@@ -96,6 +94,7 @@ public class FeatureService {
         return toDto(feature);
     }
 
+    @CacheEvict(value = "evaluation", allEntries = true)
     public void deleteFeature(String key) {
         Feature feature = featureRepository.findByKey(key)
                 .orElseThrow(() -> new FeatureNotFoundException(key));
