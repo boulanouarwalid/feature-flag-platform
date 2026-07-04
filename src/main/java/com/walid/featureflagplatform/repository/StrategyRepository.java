@@ -1,7 +1,6 @@
 package com.walid.featureflagplatform.repository;
 
 import com.walid.featureflagplatform.entity.Strategy;
-import com.walid.featureflagplatform.entity.StrategyType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

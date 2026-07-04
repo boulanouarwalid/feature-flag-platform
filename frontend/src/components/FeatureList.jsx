@@ -19,12 +19,12 @@ export default function FeatureList() {
   });
 
   const toggleMutation = useMutation({
-    mutationFn: toggleFeature,
+    mutationFn: ({ key, enabled }) => toggleFeature(key, enabled),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['features'] }),
   });
 
   const deleteMutation = useMutation({
-    mutationFn: deleteFeature,
+    mutationFn: (key) => deleteFeature(key),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['features'] }),
   });
 
@@ -71,10 +71,10 @@ export default function FeatureList() {
                   </span>
                 </td>
                 <td className="actions">
-                  <button className="btn btn-sm" onClick={() => toggleMutation.mutate(f.id)}>
+                  <button className="btn btn-sm" onClick={() => toggleMutation.mutate({ key: f.key, enabled: !f.enabled })}>
                     {t('feature.toggle')}
                   </button>
-                  <button className="btn btn-sm btn-danger" onClick={() => deleteMutation.mutate(f.id)}>
+                  <button className="btn btn-sm btn-danger" onClick={() => deleteMutation.mutate(f.key)}>
                     {t('feature.delete')}
                   </button>
                 </td>

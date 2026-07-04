@@ -14,7 +14,7 @@ public class AuditParserTest {
 
         testNullInput();
 
-        System.out.println("All AuditParser tests passed.");
+        // all tests passed
     }
 
     private static void testCounting(){

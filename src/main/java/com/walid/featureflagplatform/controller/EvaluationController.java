@@ -16,7 +16,7 @@ public class EvaluationController {
     public EvaluateResponse evaluate(
             @PathVariable String featureKey,
             @RequestParam String userId,
-            @RequestParam String environment) {
+            @RequestParam(required = false) String environment) {
         return evaluationService.evaluate(featureKey, userId, environment);
     }
 }

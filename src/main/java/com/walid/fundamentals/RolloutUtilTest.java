@@ -10,7 +10,7 @@ public class RolloutUtilTest {
         testNullFeature();
         testDeterministic();
         testUniformity();
-        System.out.println("All RolloutUtil tests passed.");
+        // all tests passed
     }
 
     private static void testZeroPercentage() {
