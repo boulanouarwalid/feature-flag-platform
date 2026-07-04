@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +24,7 @@ public class EvaluationService {
 
 
     @Cacheable(value = "evaluation", key = "#featureKey + ':' + #userId + ':' + #environment")
+    @Transactional(readOnly = true)
     public EvaluateResponse evaluate(String featureKey, String userId, String environment) {
         Feature feature = featureRepository.findByKey(featureKey)
                 .orElseThrow(() -> new FeatureNotFoundException(featureKey));

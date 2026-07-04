@@ -20,7 +20,7 @@ public class Feature {
     private Long id;
 
     @NotBlank
-    @Column(unique = true, nullable = false)
+    @Column(name = "feature_key", unique = true, nullable = false)
     private String key;
 
     private String description;

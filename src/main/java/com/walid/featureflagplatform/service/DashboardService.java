@@ -5,6 +5,7 @@ import com.walid.featureflagplatform.dto.DashboardSummary;
 import com.walid.featureflagplatform.repository.DomainRepository;
 import com.walid.featureflagplatform.repository.FeatureRepository;
 import com.walid.featureflagplatform.repository.StrategyRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DashboardService {
 
@@ -23,13 +25,6 @@ public class DashboardService {
     private final FeatureRepository featureRepository;
     private final StrategyRepository strategyRepository;
 
-    public DashboardService(DomainRepository domainRepository,
-                            FeatureRepository featureRepository,
-                            StrategyRepository strategyRepository) {
-        this.domainRepository = domainRepository;
-        this.featureRepository = featureRepository;
-        this.strategyRepository = strategyRepository;
-    }
 
     public DashboardSummary getSummary() {
         long totalDomains = domainRepository.count();
